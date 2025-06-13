@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Skopa Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Score Stack Slide Animations */
+        .score-stack-container {
+            position: relative;
+        }
+
+        .score-stack {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            .score-stack.left {
+                position: absolute;
+                top: 0;
+                left: 0;
+                transform: translateX(-100%);
+                z-index: 10;
+            }
+
+            .score-stack.right {
+                position: absolute;
+                top: 0;
+                right: 0;
+                transform: translateX(100%);
+                z-index: 10;
+            }
+
+            .score-stack.show {
+                transform: translateX(0);
+            }
+
+            .toggle-score-stack {
+                display: block;
+                margin: 0.5rem;
+                padding: 0.3rem 0.6rem;
+                font-size: 0.9rem;
+                background-color: #eee;
+                border: 1px solid #ccc;
+                cursor: pointer;
+                z-index: 11;
+                position: relative;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .toggle-score-stack {
+                display: none;
+            }
+
+            .score-stack.left,
+            .score-stack.right {
+                position: static;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-game-area">
+
+        <!-- Left: Player score stack with toggle -->
+        <div class="score-stack-container left">
+            <button class="toggle-score-stack" onclick="toggleStack('player-score-stack')">Toggle My Stack</button>
+            <div id="player-score-stack" class="score-stack grid left">
+                {% for card in player_score_stack %}
+                    <div class="score-stack-card">
+                        <img src="{{ url_for('static', filename='assets/card_svgs/' + card + '.svg') }}" alt="{{ card }}">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Center: Game table and hands -->
+        <div class="game-container">
+
+            <!-- Other Player's Hand -->
+            <div class="zone other-player-hand">
+                {% for card in other_player_hand %}
+                    <div class="card back">
+                        <img src="{{ url_for('static', filename='assets/card_svgs/back.svg') }}" alt="{{ card }}">
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Table Cards -->
+            <div class="zone table-cards">
+                {% for card in table_cards %}
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='assets/card_svgs/' + card + '.svg') }}" alt="{{ card }}">
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Your Hand -->
+            <div class="zone your-hand">
+                {% for card in current_player_hand %}
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="card" value="{{ card }}">
+                        <button class="card-btn">
+                            <div class="card">
+                                <img src="{{ url_for('static', filename='assets/card_svgs/' + card + '.svg') }}" alt="{{ card }}">
+                            </div>
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+
+            <!-- Optional Plays Modal -->
+            {% if options %}
+            <div id="option-modal" class="modal">
+                <div class="modal-content">
+                    <div class="play-option">
+                        <h3>Play options for:</h3>
+                        <div class="play-option-card">
+                            <img src="{{ url_for('static', filename='assets/card_svgs/' + selected_card + '.svg') }}" alt="{{ selected_card }}">
+                        </div>
+                    </div>
+                    <form method="POST">
+                        <input type="hidden" name="card" value="{{ selected_card }}">
+
+                        {% for combo in options %}
+                            <button type="submit" name="combo" value="{{ combo|join(',') }}" class="card-option">
+                                {% for card in combo %}
+                                    <div class="card">
+                                        <img src="{{ url_for('static', filename='assets/card_svgs/' + card + '.svg') }}" alt="{{ card }}">
+                                    </div>
+                                {% endfor %}
+                            </button>
+                        {% endfor %}
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Opponent score stack -->
+        <div class="score-stack-container right">
+            <button class="toggle-score-stack" onclick="toggleStack('opponent-score-stack')">Toggle Opponent Stack</button>
+            <div id="opponent-score-stack" class="score-stack grid right">
+                {% for card in opponent_score_stack %}
+                    <div class="score-stack-card back">
+                        <img src="{{ url_for('static', filename='assets/card_svgs/back.svg') }}" alt="{{ card }}">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleStack(id) {
+            const stack = document.getElementById(id);
+            stack.classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

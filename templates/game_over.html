@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Over - Skopa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .game-over {
+            text-align: center;
+            padding: 2em;
+        }
+
+        .score-section {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 2em;
+        }
+
+        .player-summary {
+            flex: 1 1 300px;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            padding: 1em;
+            margin: 1em;
+        }
+
+        .score-stack {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5em;
+            justify-items: center;
+            margin: 1em 0;
+        }
+
+        .score-stack img {
+            width: 60px;
+            height: auto;
+        }
+
+        .final-result {
+            font-size: 1.5em;
+            margin-top: 2em;
+        }
+
+        .play-again-button {
+            display: inline-block;
+            margin-top: 2em;
+            padding: 0.75em 1.5em;
+            font-size: 1em;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .play-again-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-over">
+        <h1>Game Over</h1>
+        <div class="final-result">
+            <strong>{{ final_result }}</strong>
+        </div>
+
+        <div class="score-section">
+            <!-- Player 1 -->
+            <div class="player-summary">
+                <h2>Your Score: {{ player_score }}</h2>
+                <p>Total Cards: {{ player_stats.total_cards }}</p>
+                <p>Diamonds: {{ player_stats.total_diamonds }}</p>
+                <p>Sevens: {{ player_stats.total_sevens }}</p>
+                <p>7♦: {{ player_stats.seven_d }}</p>
+                <p>Skopas: {{ player_stats.skopa_count }}</p>
+                <div class="score-stack">
+                    {% for card in player_score_stack %}
+                        <img src="{{ url_for('static', filename='assets/card_svgs/' + card + '.svg') }}" alt="{{ card }}">
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Player 2 -->
+            <div class="player-summary">
+                <h2>Opponent's Score: {{ opponent_score }}</h2>
+                <p>Total Cards: {{ opponent_stats.total_cards }}</p>
+                <p>Diamonds: {{ opponent_stats.total_diamonds }}</p>
+                <p>Sevens: {{ opponent_stats.total_sevens }}</p>
+                <p>7♦: {{ opponent_stats.seven_d }}</p>
+                <p>Skopas: {{ opponent_stats.skopa_count }}</p>
+                <div class="score-stack">
+                    {% for card in opponent_score_stack %}
+                        <img src="{{ url_for('static', filename='assets/card_svgs/' + card + '.svg') }}" alt="{{ card }}">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Play Again Button -->
+        <a href="{{ url_for('restart') }}" class="play-again-button">Play Again</a>
+    </div>
+</body>
+</html>
